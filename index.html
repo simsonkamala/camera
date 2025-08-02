@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head><title>📸 Camera Capture</title></head>
+  <body>
+    <h2>Camera Access</h2>
+    <video id="video" autoplay playsinline style="width: 90%; max-width: 400px;"></video>
+    <br />
+    <button onclick="capture()">Capture Photo</button>
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+
+      navigator.mediaDevices.getUserMedia({ video: true }).then((stream) => {
+        video.srcObject = stream;
+      });
+
+      function capture() {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const image = canvas.toDataURL('image/jpeg');
+
+        fetch('https://your-ngrok-url.ngrok.io/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image }),
+        }).then(() => alert("✅ Photo sent to server!"));
+      }
+    </script>
+  </body>
+</html>
